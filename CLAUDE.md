@@ -46,6 +46,7 @@ make test          # pytest, 100% line+branch required
 make lint          # ruff check + ty check
 make format        # ruff format
 make docs-build    # mkdocs build --strict
+RELEASE_BRANCH=release/X.Y.Z make release-check-branch  # refuse a release branch missing its bump
 ```
 
 ## Structural rules
@@ -399,3 +400,8 @@ source has been bumped past the most recent `vX.Y.Z` tag.
 idempotent and that is the designed recovery. Do **not** hand-push the tag:
 `prepare` gates on the tag, so a manual one makes it report `released=false` and
 skips both the finalize step and the docs deploy.
+
+A PR from `release/X.Y.Z` (a suffix, `release/X.Y.Z-anything`, is allowed) runs
+`make release-check-branch` in CI (the `release branch version` job): it fails until
+`version.py` reads X.Y.Z, CHANGELOG.md has a `## [X.Y.Z]` section and `vX.Y.Z` is not yet
+tagged, since a merge without the bump releases nothing.
