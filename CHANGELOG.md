@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- The README opens with what the plugin does in a test, and says when [django-zeal](https://github.com/taobojlen/django-zeal) is the better choice.
+- The README and the docs no longer say that every other N+1 detector is dead, or that no Python package asserts query growth.
 - The API reference's docstrings are restored.
 - The README says the capture covers the test body only, not fixture setup or teardown; `QueryPlan.worst_estimate` documents its tie rule.
 

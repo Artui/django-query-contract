@@ -9,13 +9,16 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/pypi/l/django-query-contract.svg)](LICENSE)
 
-A query-capture engine for Django, and a pytest plugin over it.
+Catch N+1 queries in your Django tests, and see which line caused them.
 
-Every statement is recorded with a normalised SQL fingerprint and the call stack
-that emitted it, through `connection.execute_wrapper()`. When a query-count
-assertion fails, the failure gains a paragraph saying which shape repeated and
-where it came from. When a block runs past the ceiling on Django's own query
-log, that is reported instead of papered over.
+Install it and a failing `django_assert_num_queries` explains itself: which query repeated, how
+often, and from where. To catch the ones a small fixture hides, `assert_query_growth` runs the
+code at two data sizes and fails if the count moved.
+
+It records every statement with a normalised SQL fingerprint and the call stack that emitted it,
+through `connection.execute_wrapper()`. It is built for tests. To be told about N+1 queries while you
+use the site in development, look at
+[django-zeal](https://github.com/taobojlen/django-zeal), which is maintained.
 
 ## Install
 
@@ -62,10 +65,13 @@ is an N+1.** No threshold, no confidence score, no rule about lazy loads: the
 same line ran the same statement again with different data instead of asking
 once.
 
-Four Python N+1 detectors are dead on PyPI -- `nplusone` (2018, 1068 stars, and
-still what the blog posts recommend), `django-query-capture`, `django-nplusone`
-and `django-explain`. The probable reason is that they classified by rule, so
-they cried wolf and were removed. A detector nobody disables is a different
+Four Python N+1 detectors have stopped being released -- `nplusone` (2018, 1068
+stars, and still what the blog posts recommend), `django-query-capture`,
+`django-nplusone` and `django-explain`. The probable reason is that they classified
+by rule, so they cried wolf and were removed.
+[`django-zeal`](https://github.com/taobojlen/django-zeal) carries on from
+`nplusone`, is maintained, and answers false alarms with a threshold and an
+allow-list. A detector nobody disables is a different
 package from a detector that finds more.
 
 The identity is the **whole call stack**, not the call site. Two callers of one
@@ -124,8 +130,8 @@ def test_the_author_listing_does_not_grow(world):
     assert_query_growth(world, lambda: render_author_list())
 ```
 
-A hundred rows, then a thousand, and the two counts have to be equal. Ruby has
-had this since `n_plus_one_control`; no Python package does it.
+A hundred rows, then a thousand, and the two counts have to be equal. The idea
+comes from Ruby's `n_plus_one_control`.
 
 `world` is anything callable as `world(factor)` returning a context manager -- a
 five-line `@contextmanager` in your own `conftest.py`, or
