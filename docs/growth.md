@@ -8,8 +8,8 @@ almost the same. `django_assert_num_queries(3)` passes either way, and it goes
 on passing in production at fifty thousand rows.
 
 **A growth assertion runs the same block against worlds of two sizes and asks
-whether the count moved.** That is the only question that separates the two, and
-no Python package asks it. Ruby has had it since `n_plus_one_control`, which
+whether the count moved.** That is the only question that separates the two. The
+idea comes from Ruby's `n_plus_one_control`, which
 runs the code at several scale factors and asserts the count is `O(1)`.
 
 ```python

@@ -10,13 +10,15 @@ That is the whole rule. There is no threshold, no confidence score, no list of
 patterns and no rule about lazy loads, so there is nothing to configure and
 nothing to be wrong about.
 
-The reason it is written that way is on PyPI. Four Python N+1 detectors are
-dead: `nplusone` (last released 2018, 1068 stars, and still what most blog posts
+The reason it is written that way is on PyPI. Four Python N+1 detectors
+have stopped being released: `nplusone` (last released 2018, 1068 stars, and still what most blog posts
 recommend), `django-query-capture` (2022), `django-nplusone` (2020) and
 `django-explain` (2016). The most probable reason is that they classified by
 rule. `nplusone` detects by listening for lazy loads, which flags legitimate
 code and misses real N+1s hidden behind an explicit loop, so it cried wolf and
-was removed. **A detector nobody disables is a different package from a detector
+was removed. [`django-zeal`](https://github.com/taobojlen/django-zeal) carries on
+from it, is maintained, and answers false alarms with a threshold and an
+allow-list. **A detector nobody disables is a different package from a detector
 that finds more.**
 
 ## What one finding is
