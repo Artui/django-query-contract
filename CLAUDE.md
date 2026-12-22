@@ -101,8 +101,6 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
   reported as missed. `tests/test_plugin.py` runs pytest inside pytest with the plugin on;
   `tests/test_plugin_hooks.py` calls each hook with real pytest objects.
 - So `tests/conftest.py` registers the plugin's options without its hooks.
-- An inner pytest run must not inherit `COV_CORE_*`: it would write statement data into this
-  run's branch data, and the combine fails, at the lowest declared versions only.
 - A hook test that uses the database uses the live item, never a second `Config`, which has its
   own pytest-django database blocker and leaves the connection shut.
 - The coverage gate runs on SQLite. A new refusal or plan reader must therefore be reachable from
@@ -116,8 +114,8 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
 
 - A merge to `main` publishes only when the version in `version.py` has no tag yet. A release
   is a PR from `release/X.Y.Z` that includes `make release-bump VERSION=X.Y.Z`.
-- If the upload or the push of the tag fails, re-run the job. Never push the tag by hand: once
-  it exists, a re-run publishes nothing and is green. If a later step fails, do what is missing by
-  hand: the GitHub release (`gh release create`), the docs (`mkdocs gh-deploy`), or both.
+- If any step of a release fails, re-run the job. Once the tag exists, a re-run on the tagged
+  commit skips the upload and does the rest. Never push the tag by hand: it stands for a
+  finished upload, so the re-run would never make one.
 - PyPI trusts the workflow file `release.yml` and the environment `pypi` by name. Renaming
   either breaks the next release, and no check here fails first.
