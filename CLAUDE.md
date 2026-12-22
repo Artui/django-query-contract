@@ -23,8 +23,8 @@ snapshots, forbidding queries in a block, timing, and a profiler UI.
 
 ## Commands
 
-- What CI checks, except the version matrix, the lowest declared versions, PostgreSQL and the
-  scan of the history for secrets:
+- What CI checks, except the version matrix, the lowest declared versions, PostgreSQL, the
+  scan of the history for secrets and the version bump of a release branch:
   `make lint format-check test docs-build && uv run pre-commit run --all-files`
 - One test file: `uv run pytest tests/capture/test_query_capture.py --no-cov`. Without
   `--no-cov` it fails the 100% coverage gate, which counts the whole package.
@@ -52,7 +52,8 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
   places that decide which frame asked for a query and which one is the project's. Extend them;
   a second copy lets a record and a finding disagree about one statement. For the same reason
   `in_project_tree` and `relative_to_cwd` are public: a consumer's report uses them too.
-- A new public name is exported from the package root and has an entry in `docs/reference.md`.
+- A new public name is exported from the package root, whose `__init__.py` holds no logic, and has
+  an entry in `docs/reference.md`. It is a noun for what is recorded, a verb for what is done to it.
 - `find_` returns findings. `group_by_` files the same records under a display rule and claims
   no defect. Nothing public is named after pytest.
 
@@ -106,8 +107,8 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
   own pytest-django database blocker and leaves the connection shut.
 - The coverage gate runs on SQLite. A new refusal or plan reader must therefore be reachable from
   a vendor string or a payload; the `pretend_postgres` fixture is an alias with no server.
-- `test_the_ceiling_is_real` fills Django's log to its real limit, once. Anywhere
-  else, use the `tiny_query_log` fixture.
+- Two tests at the end of `tests/capture/test_query_capture.py` fill Django's log to its real
+  limit. Anywhere else, use the `tiny_query_log` fixture.
 - `pytest.TerminalReporter` does not exist in pytest 8.0, the lowest declared version. Take the
   reporter from the plugin manager and annotate it `Any`.
 
@@ -115,7 +116,8 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
 
 - A merge to `main` publishes only when the version in `version.py` has no tag yet. A release
   is a PR from `release/X.Y.Z` that includes `make release-bump VERSION=X.Y.Z`.
-- If a step fails after the upload to PyPI, re-run the job. Never push the tag by hand: the job
-  would then skip the GitHub release and the docs.
+- If the upload or the push of the tag fails, re-run the job. Never push the tag by hand: once
+  it exists, a re-run publishes nothing and is green. If a later step fails, create the GitHub
+  release (`gh release create`) or deploy the docs (`mkdocs gh-deploy`) by hand.
 - PyPI trusts the workflow file `release.yml` and the environment `pypi` by name. Renaming
   either breaks the next release, and no check here fails first.

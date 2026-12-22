@@ -205,15 +205,13 @@ exhaustive_ignores = ["version"]
 [[tool.importlinter.contracts]]
 name = "Only the plugin imports pytest"
 type = "forbidden"
-source_modules = [
-    "django_query_contract.analysis",
-    "django_query_contract.capture",
-    "django_query_contract.reporting",
-    "django_query_contract.source_location",
-    "django_query_contract.types",
-    "django_query_contract.utils",
+source_modules = ["django_query_contract"]
+forbidden_modules = ["pytest", "_pytest", "pytest_django", "pluggy"]
+# 2.18 prefers ``ignored_imports``, which the declared floor of import-linter does not know.
+ignore_imports = [
+    "django_query_contract.plugin -> pytest",
+    "django_query_contract.plugin -> pluggy",
 ]
-forbidden_modules = ["pytest", "_pytest", "pluggy"]
 
 [[tool.importlinter.contracts]]
 name = "django-data-shape is for the tests"

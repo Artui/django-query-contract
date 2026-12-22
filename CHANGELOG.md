@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README and the docs no longer say that every other N+1 detector is dead, or that no Python package asserts query growth.
 - The API reference's docstrings are restored.
 - The README says the capture covers the test body only, not fixture setup or teardown; `QueryPlan.worst_estimate` documents its tie rule.
+- The page on plans says that `query_plans` also captures the fixtures set up after it.
 
 ## [0.11.0] — 2026-10-07
 
