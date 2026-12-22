@@ -5,6 +5,10 @@ import re
 from pathlib import Path
 
 import pytest
+from django.db import connection
+
+from django_query_contract import PlanNode
+from tests.plan_payloads import PARALLEL_SCAN, SERIAL_SCAN
 
 _ROOT = Path(__file__).resolve().parent.parent
 _BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
@@ -33,8 +37,6 @@ def test_every_python_block_parses(document: Path) -> None:
 
 def test_the_readme_ceiling_table_matches_the_installed_django() -> None:
     """The README quotes four numbers off a real mechanism, so they get re-measured."""
-    from django.db import connection
-
     readme = (_ROOT / "README.md").read_text()
 
     assert f"| 0 | {connection.queries_limit - 1} | {connection.queries_limit - 1} |" in readme
@@ -45,8 +47,6 @@ def test_the_readme_ceiling_table_matches_the_installed_django() -> None:
 
 def test_the_plan_documents_quote_the_payloads_they_were_measured_from() -> None:
     """Two documents print a table of plan numbers, and both are checked against the source."""
-    from django_query_contract import PlanNode
-    from tests.plan_payloads import PARALLEL_SCAN, SERIAL_SCAN
 
     def scan(payload: list[dict[str, object]]) -> PlanNode:
         (found,) = [

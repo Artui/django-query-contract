@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import os
 from pathlib import Path
 
@@ -25,8 +26,6 @@ def test_an_installed_package_is_not_the_projects_even_inside_the_tree() -> None
 
 
 def test_the_standard_library_is_not_the_projects_either() -> None:
-    import contextlib
-
     assert not in_project_tree(_frame(contextlib.__file__))
 
 

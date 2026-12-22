@@ -153,31 +153,7 @@ def pytest_terminal_summary(terminalreporter: Any) -> None:
 
 
 def _query_plan_connections() -> str | Iterable[str] | None:
-    """Which connections ``query_plans`` captures. Override to name one.
-
-    ``None`` means every configured connection, which is what
-    :class:`~django_query_contract.PlanCapture` takes it to mean -- and every one
-    of them then has to be PostgreSQL, because a capture that quietly skipped the
-    connection it could not explain would be the silent gap that class exists to
-    refuse.
-
-    That is the right default and the wrong one for a project whose second
-    database is a SQLite cache: there, every test asking for plans would skip
-    with a true sentence about a connection nobody meant. Overriding this
-    fixture in a ``conftest.py`` is the answer, and it is a fixture rather than
-    an ini setting because the projects that need it are the ones that already
-    override ``django_db_setup`` next to it.
-
-    ```python
-    # conftest.py
-    import pytest
-
-
-    @pytest.fixture
-    def query_plan_connections():
-        return "default"
-    ```
-    """
+    """The connections ``query_plans`` captures: ``None`` is all of them. Override to name one."""
     return None
 
 
@@ -187,40 +163,7 @@ query_plan_connections = pytest.fixture(name="query_plan_connections")(_query_pl
 def _query_plans(
     request: Any, query_plan_connections: str | Iterable[str] | None
 ) -> Generator[PlanCapture, None, None]:
-    """Capture query plans around this test, or skip it with the reason there are none.
-
-    ```python
-    def test_the_dashboard_plan(db, orders, query_plans):
-        dashboard()
-
-        assert not query_plans.unanalyzed_relations
-    ```
-
-    Which connections it covers comes from the ``query_plan_connections``
-    fixture, so a project whose second database is not PostgreSQL can name the
-    one it means instead of skipping every plan test.
-
-    Yields a :class:`~django_query_contract.PlanCapture` entered around
-    everything set up after this fixture and around the test body, so the
-    statements a later fixture runs are captured too.
-
-    **The skip is the point of the fixture, and it is the only way this package
-    offers to get one.** Plan capture is PostgreSQL-only, and on any other
-    backend :class:`~django_query_contract.PlanCapture` raises rather than
-    yielding an empty capture -- an empty plan capture is indistinguishable from
-    a healthy one, so an assertion over it would pass because the backend could
-    not check it. A raise in a fixture is an *error*, though, and a suite that
-    errors on SQLite is a suite nobody runs. So the refusal arrives here as a
-    skip carrying the same sentence: a test that never ran is honest.
-
-    The capture is also left on the item, so a failing test gains a plan section
-    underneath the failure without the test having to print anything.
-
-    A plain generator function rather than the fixture itself, so this whole body
-    is reachable from a test that drives it directly. pytest 9 wraps a fixture in
-    an object that cannot be called, and a wrapper of one line here would be one
-    line no coverage gate could reach.
-    """
+    """Capture query plans around this test, or skip it where the database has none to give."""
     capture = PlanCapture(using=query_plan_connections, stack_depth=_stack_depth(request.config))
     refusal = capture.refusal()
     if refusal is not None:
