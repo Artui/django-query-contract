@@ -1014,6 +1014,9 @@ could not mean anything:</p>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">query_plans</span><span class="o">.</span><span class="n">unanalyzed_relations</span>
 </span></code></pre></div>
+<p>It captures the test body and everything set up after it, so the statements of a
+fixture requested later in the test's arguments are captured too. Request it last
+to capture the test body alone.</p>
 <h2 id="it-is-postgresql-only-and-it-refuses-rather-than-degrading">It is PostgreSQL-only, and it refuses rather than degrading<a class="headerlink" href="#it-is-postgresql-only-and-it-refuses-rather-than-degrading" title="Permanent link">&para;</a></h2>
 <p>Every other honest degradation in this package reports and carries on. A capture
 rebuilt from a <code>CaptureQueriesContext</code> says it has no call stacks; a block above

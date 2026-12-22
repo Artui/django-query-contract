@@ -756,8 +756,8 @@ that costs one query per row, because at three rows a prefetch and a loop cost
 almost the same. <code>django_assert_num_queries(3)</code> passes either way, and it goes
 on passing in production at fifty thousand rows.</p>
 <p><strong>A growth assertion runs the same block against worlds of two sizes and asks
-whether the count moved.</strong> That is the only question that separates the two, and
-no Python package asks it. Ruby has had it since <code>n_plus_one_control</code>, which
+whether the count moved.</strong> That is the only question that separates the two. The
+idea comes from Ruby's <code>n_plus_one_control</code>, which
 runs the code at several scale factors and asserts the count is <code>O(1)</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django_query_contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">assert_query_growth</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
