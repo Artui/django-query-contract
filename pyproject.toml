@@ -77,7 +77,7 @@ dev = [
     # flake8-tidy-imports namespace and the plugin is what defines them.
     "flake8-tidy-imports>=4.12.0",
     "django-stubs>=5.1.0",
-    "import-linter>=2.0",
+    "import-linter>=2.18",
     # Plan capture is PostgreSQL-only, so the suite needs a driver to reach the
     # one backend that can produce a plan at all. Dev-group rather than an extra
     # of its own: the package issues ``EXPLAIN`` through whatever driver the
@@ -207,8 +207,7 @@ name = "Only the plugin imports pytest"
 type = "forbidden"
 source_modules = ["django_query_contract"]
 forbidden_modules = ["pytest", "_pytest", "pytest_django", "pluggy"]
-# 2.18 prefers ``ignored_imports``, which the declared floor of import-linter does not know.
-ignore_imports = [
+ignored_imports = [
     "django_query_contract.plugin -> pytest",
     "django_query_contract.plugin -> pluggy",
 ]

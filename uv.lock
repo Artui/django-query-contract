@@ -412,7 +412,7 @@ dev = [
     { name = "django-data-shape", extras = ["pytest"], specifier = ">=0.22.0" },
     { name = "django-stubs", specifier = ">=5.1.0" },
     { name = "flake8-tidy-imports", specifier = ">=4.12.0" },
-    { name = "import-linter", specifier = ">=2.0" },
+    { name = "import-linter", specifier = ">=2.18" },
     { name = "pre-commit", specifier = ">=4.0.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2.0" },
     { name = "pytest", specifier = ">=8.0.0" },
