@@ -117,7 +117,7 @@ Style, layering, comment length and the like are checks, in `pyproject.toml` and
 - A merge to `main` publishes only when the version in `version.py` has no tag yet. A release
   is a PR from `release/X.Y.Z` that includes `make release-bump VERSION=X.Y.Z`.
 - If the upload or the push of the tag fails, re-run the job. Never push the tag by hand: once
-  it exists, a re-run publishes nothing and is green. If a later step fails, create the GitHub
-  release (`gh release create`) or deploy the docs (`mkdocs gh-deploy`) by hand.
+  it exists, a re-run publishes nothing and is green. If a later step fails, do what is missing by
+  hand: the GitHub release (`gh release create`), the docs (`mkdocs gh-deploy`), or both.
 - PyPI trusts the workflow file `release.yml` and the environment `pypi` by name. Renaming
   either breaks the next release, and no check here fails first.
