@@ -6,7 +6,14 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from django_query_contract import QueryCapture, format_capture_report
+from django_query_contract import (
+    PlanCapture,
+    QueryCapture,
+    QueryPlan,
+    QueryRecord,
+    format_capture_report,
+)
+from tests.plan_payloads import SPILLED_SORT
 from tests.testapp.models import Author, Book
 
 pytestmark = pytest.mark.django_db
@@ -242,9 +249,6 @@ def test_statements_are_counted_per_connection(authors: list[Author]) -> None:
 
 def test_a_plan_capture_gains_a_block_about_what_the_planner_did() -> None:
     """One report function answers "what did this block do" whichever capture is held."""
-    from django_query_contract import PlanCapture, QueryPlan, QueryRecord
-    from tests.plan_payloads import SPILLED_SORT
-
     capture = PlanCapture()
     capture._records = [
         QueryRecord(
@@ -267,8 +271,6 @@ def test_a_plan_capture_gains_a_block_about_what_the_planner_did() -> None:
 
 def test_a_plan_capture_that_took_no_plans_gains_nothing(authors: list[Author]) -> None:
     """A capture is not a report about plans just because it could have taken some."""
-    from django_query_contract import PlanCapture
-
     capture = PlanCapture()
 
     assert format_capture_report(capture) == ""

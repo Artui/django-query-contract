@@ -3,7 +3,8 @@ from __future__ import annotations
 from collections import deque
 
 import pytest
-from django.db import connection
+from django.conf import settings
+from django.db import connection, connections
 from django.test import override_settings
 
 from django_query_contract import plugin
@@ -24,12 +25,7 @@ def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginMa
 
 @pytest.fixture
 def clean_query_log():
-    """Give a test sole ownership of ``connection.queries_log``.
-
-    The log is shared for the life of the connection and every earlier test
-    contributes to it, so a test about the ceiling has to start from a state it
-    chose. Restored afterwards for the same reason.
-    """
+    """Give a test ``connection.queries_log`` empty; every earlier test has written to it."""
     saved_log = connection.queries_log.copy()
     saved_debug = connection.force_debug_cursor
     connection.queries_log.clear()
@@ -43,13 +39,7 @@ def clean_query_log():
 
 @pytest.fixture
 def tiny_query_log(clean_query_log):
-    """Shrink Django's query log so its ceiling is reachable in a few statements.
-
-    The same mechanism as the real 9000-entry bound, at a size a test can drive
-    in microseconds. ``test_query_capture.py::test_the_ceiling_is_real`` runs it
-    at the real limit; everything else uses this, so the suite pays that cost
-    once rather than in every test that needs a full log.
-    """
+    """Shrink Django's query log so that a test reaches its ceiling in a few statements."""
     saved_limit = connection.queries_limit
     saved_log = connection.queries_log
     connection.queries_limit = 5
@@ -64,24 +54,7 @@ def tiny_query_log(clean_query_log):
 
 @pytest.fixture
 def pretend_postgres():
-    """A connection whose ``vendor`` is ``postgresql``, with no server behind it.
-
-    Plan capture refuses on the connection's vendor, so on a SQLite run the
-    *accepting* half of that decision has nothing to accept and the code that
-    runs once a capture is allowed to start is unreachable. A backend's
-    ``vendor`` is a class attribute, though, and Django reads
-    ``settings.DATABASES`` lazily -- so declaring an alias with the PostgreSQL
-    engine gives a real connection object that answers ``postgresql`` and never
-    opens a socket.
-
-    It is added here rather than in the settings module because pytest-django
-    creates a test database for every configured alias, and this one has none to
-    create. Anything that would actually connect through it fails, which is the
-    correct outcome: this exists to be *asked its vendor*.
-    """
-    from django.conf import settings
-    from django.db import connections
-
+    """An alias that answers ``postgresql`` with no server behind it, so no test database either."""
     databases = {
         **settings.DATABASES,
         "pretend_postgres": {
@@ -101,7 +74,5 @@ def pretend_postgres():
 
 def _reset_connection_settings() -> None:
     """Make ``django.db.connections`` re-read ``settings.DATABASES``."""
-    from django.db import connections
-
     connections._settings = None
     connections.__dict__.pop("settings", None)

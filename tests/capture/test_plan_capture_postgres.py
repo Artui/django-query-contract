@@ -44,12 +44,7 @@ if connection.vendor == "postgresql":
 
 @pytest.fixture
 def whale_and_tail(world, db):
-    """The busiest customer and the quietest one, by the number of orders they own.
-
-    Read out of the built world rather than assumed: the fan-out assigns range
-    sizes across the parent keys it queried, so which parent is a whale is a
-    property of the seed and not of the primary key.
-    """
+    """The customers with the most and the fewest orders, read back because the seed picks them."""
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT customer_id, count(*) FROM testapp_order GROUP BY 1 ORDER BY 2 DESC LIMIT 1"

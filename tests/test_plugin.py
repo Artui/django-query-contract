@@ -16,37 +16,7 @@ USE_TZ = True
 def isolated_pytester(
     pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch
 ) -> pytest.Pytester:
-    """A pytester whose subprocess inherits neither the settings nor the coverage of this run.
-
-    **Django settings.** pytest-django exports ``DJANGO_SETTINGS_MODULE`` into
-    the environment, and a subprocess inherits it -- so without this every inner
-    run would quietly be configured by the outer one, and the test for a project
-    with no Django settings at all would be measuring the opposite of what it
-    claims.
-
-    **Coverage.** pytest-cov instruments subprocesses through a ``.pth`` hook
-    that reads a ``COV_CORE_*`` environment, and the data those inner runs write
-    is unusable here for a reason that is structural rather than incidental:
-    ``branch`` is propagated only from the ``--cov-branch`` command-line flag
-    (``pytest_cov/engine.py``, ``if self.cov_branch``), and this project
-    declares ``branch = true`` in ``pyproject.toml`` instead. The subprocess is
-    also pointed at no config file -- ``COV_CORE_CONFIG`` is set to a separator
-    when ``.coveragerc`` does not exist -- so it rediscovers configuration from
-    its own working directory, which is the pytester temp directory and holds no
-    ``pyproject.toml``. Each inner run therefore writes **statement** data into
-    the parent's **branch** data file, and the combine at the end of the session
-    fails with ``Can't combine statement coverage data with branch data``.
-
-    Clearing the environment is the fix rather than a workaround, and the reason
-    is what these runs are for. They exist to prove *behaviour* that only exists
-    in a real run -- a report section, a captured warning, a flag that silences
-    both. Every branch of every hook is covered in-process by
-    ``test_plugin_hooks.py`` with real ``Config``, ``Item``, ``TestReport`` and
-    ``pluggy.Result`` objects. Letting a subprocess contribute coverage would
-    mean a hook branch could be covered by a run this process cannot introspect,
-    so ``test_plugin_hooks.py`` could rot while the number stayed at 100%. The
-    gate is stricter without it.
-    """
+    """A pytester whose subprocess inherits neither this run's settings nor its coverage."""
     monkeypatch.delenv("DJANGO_SETTINGS_MODULE", raising=False)
     for name in [key for key in os.environ if key.startswith("COV_CORE_")]:
         monkeypatch.delenv(name, raising=False)

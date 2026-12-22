@@ -9,7 +9,14 @@ from django.conf import empty, settings
 from django.db import connection
 from pluggy import Result
 
-from django_query_contract import PlanCapture, QueryLogCeilingWarning, plugin
+from django_query_contract import (
+    PlanCapture,
+    QueryLogCeilingWarning,
+    QueryPlan,
+    QueryRecord,
+    plugin,
+)
+from tests.plan_payloads import SPILLED_SORT
 
 _A_TEST = """
 def test_nothing():
@@ -343,9 +350,6 @@ def test_the_connections_fixture_means_every_one_of_them_by_default() -> None:
 def test_a_failed_test_that_asked_for_plans_gains_a_plan_section(
     request: pytest.FixtureRequest,
 ) -> None:
-    from django_query_contract import PlanCapture, QueryPlan, QueryRecord
-    from tests.plan_payloads import SPILLED_SORT
-
     item = _live_item(request)
     capture = PlanCapture()
     capture._records = [
@@ -375,8 +379,6 @@ def test_a_passing_test_that_asked_for_plans_gains_nothing_and_drops_the_capture
     request: pytest.FixtureRequest,
 ) -> None:
     """Same retention rule as the ordinary capture: the report is the only reader."""
-    from django_query_contract import PlanCapture
-
     item = _live_item(request)
     item.stash[plugin._PLAN_KEY] = PlanCapture()
 
@@ -389,8 +391,6 @@ def test_a_passing_test_that_asked_for_plans_gains_nothing_and_drops_the_capture
 def test_a_failed_test_whose_plan_capture_saw_nothing_gains_no_empty_section(
     request: pytest.FixtureRequest,
 ) -> None:
-    from django_query_contract import PlanCapture
-
     item = _live_item(request)
     item.stash[plugin._PLAN_KEY] = PlanCapture()
 

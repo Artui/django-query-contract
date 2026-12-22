@@ -48,8 +48,8 @@ def test_the_root_holds_only_the_allowlisted_modules() -> None:
 
     assert not unexpected, (
         f"{sorted(unexpected)} sit at the package root. A module that does "
-        f"something belongs in a subpackage named for its concern; see rule 7 "
-        f"in CLAUDE.md. If it genuinely cannot live anywhere else, add it to "
+        f"something belongs in a subpackage named for its concern; see "
+        f"'Where code goes' in CLAUDE.md. If it genuinely cannot live anywhere else, add it to "
         f"_ALLOWED_ROOT_MODULES with the reason."
     )
 

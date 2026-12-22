@@ -24,6 +24,10 @@ def test_the_dashboard(db, orders, query_plans):
     assert not query_plans.unanalyzed_relations
 ```
 
+It captures the test body and everything set up after it, so the statements of a
+fixture requested later in the test's arguments are captured too. Request it last
+to capture the test body alone.
+
 ## It is PostgreSQL-only, and it refuses rather than degrading
 
 Every other honest degradation in this package reports and carries on. A capture
