@@ -7,7 +7,7 @@ name = "django-query-contract"
 dynamic = ["version"]
 description = "A query-capture engine for Django, and a pytest plugin over it: normalised SQL fingerprints, call sites, and an honest report above Django's query-log ceiling."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
     { name = "Artur Veres", email = "artur8118@gmail.com" },
@@ -29,7 +29,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -66,7 +65,7 @@ Issues = "https://github.com/Artui/django-query-contract/issues"
 dev = [
     "ruff>=0.14.0",
     "ty>=0.0.32",
-    "pre-commit>=4.0.0; python_version >= '3.11'",
+    "pre-commit>=4.0.0",
     "pytest>=8.0.0",
     # The composition target. This package ships no count assertion; it
     # diagnoses pytest-django's, so pytest-django is what the suite has to be
@@ -153,7 +152,7 @@ fail_under = 100
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [
